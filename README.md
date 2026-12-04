@@ -132,6 +132,13 @@ erDiagram
         string note
     }
 ```
+## Screenshots
+
+![Dashboard with monthly chart and spending by category](docs/screenshots/dashboard.png)
+
+![Transactions table with filters](docs/screenshots/transactions.png)
+
+![API documentation (Swagger)](docs/screenshots/api-docs.png)
 
 ## Roadmap
 
@@ -142,5 +149,5 @@ erDiagram
 - [x] CSV import
 - [x] Seed script with demo data
 - [x] React frontend: login, transactions table, add and delete
-- [ ] Dashboard with charts
+- [x] Dashboard with charts
 - [ ] Deploy a live demo
