@@ -1,4 +1,4 @@
-import { Outlet } from "react-router-dom";
+import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
 
 export default function Layout() {
@@ -8,7 +8,15 @@ export default function Layout() {
     <>
       <header className="app-header">
         <div className="container">
-          <span className="brand">Finance Dashboard</span>
+          <div className="header-left">
+            <span className="brand">Finance Dashboard</span>
+            <nav className="nav">
+              <NavLink to="/" end>
+                Dashboard
+              </NavLink>
+              <NavLink to="/transactions">Transactions</NavLink>
+            </nav>
+          </div>
           <div className="header-right">
             <span className="muted">{user.email}</span>
             <button onClick={logout}>Log out</button>

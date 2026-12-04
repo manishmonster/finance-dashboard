@@ -1,8 +1,10 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
 import Layout from "./components/Layout.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
 import Login from "./pages/Login.jsx";
 import Transactions from "./pages/Transactions.jsx";
+import "./dashboard.css";
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -21,7 +23,8 @@ export default function App() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<Transactions />} />
+        <Route index element={<Dashboard />} />
+        <Route path="transactions" element={<Transactions />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
