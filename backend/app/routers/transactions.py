@@ -77,7 +77,7 @@ def update_transaction(
 
     for required in ("account_id", "category_id", "amount", "date"):
         if required in changes and changes[required] is None:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"{required} cannot be null")
+            raise HTTPException(422, f"{required} cannot be null")
 
     if "account_id" in changes:
         get_owned_account(db, user, changes["account_id"])
