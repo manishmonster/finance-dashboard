@@ -19,6 +19,7 @@ services:
     build: ./backend
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-finance}:${POSTGRES_PASSWORD:-finance}@db:5432/${POSTGRES_DB:-finance}
+      SECRET_KEY: ${SECRET_KEY:-dev-only-change-me}
     volumes:
       - ./backend:/app
     ports:
