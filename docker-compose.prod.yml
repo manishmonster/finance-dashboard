@@ -1,0 +1,51 @@
+# Production setup for the home server.
+# Only the "web" container is reachable from outside (on 127.0.0.1:8081);
+# the database and API are only visible to each other inside Docker.
+#
+# Start:  docker compose -f docker-compose.prod.yml up -d --build
+name: finance-demo
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-finance}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-finance}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-finance} -d ${POSTGRES_DB:-finance}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-finance}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-finance}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+    # No --reload and no source mounts: the code is baked into the image.
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      # Only the server itself can reach this; the Cloudflare Tunnel connects here.
+      - "127.0.0.1:8081:80"
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+
+volumes:
+  pgdata:
