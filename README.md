@@ -1,15 +1,13 @@
 # Finance Dashboard
 
 Track income and expenses, then view summaries and charts.
-The backend is a REST API for recording income and expenses, with monthly and per-category reports and CSV import. A React dashboard is the next step (see the roadmap).
+The backend is a REST API for recording income and expenses, with monthly and per-category reports and CSV import. A React web app to log in, browse, filter, add and delete transactions. Charts are next (see the roadmap).
 
 ## Tech stack
 
-- **Python 3.12** with **FastAPI**
-- **PostgreSQL 16**, **SQLAlchemy 2.0**, **Alembic** (migrations)
-- **JWT** authentication with bcrypt password hashing
-- **Docker Compose** (one command starts the API and the database)
-- **pytest** for automated tests
+- **Backend:** Python 3.12, FastAPI, PostgreSQL 16, SQLAlchemy 2.0, Alembic, JWT auth (bcrypt), pytest
+- **Frontend:** React 18, Vite, React Router
+- **Tooling:** Docker Compose (one command starts the database, API and frontend)
 
 ## Features
 
@@ -21,6 +19,7 @@ The backend is a REST API for recording income and expenses, with monthly and pe
   - monthly income vs expenses
   - spending by category with percentage share
 - CSV import with row-by-row validation (all-or-nothing)
+- React app: login and registration, protected routes, transactions table with filters and pagination, add and delete transactions
 - Seed script that fills the database with realistic demo data
 
 ## Getting started
@@ -34,6 +33,8 @@ docker compose up --build
 
 Generate a value for `SECRET_KEY` with `openssl rand -hex 32`.
 
+This starts three services: the database, the API, and the React app. The first start takes a little longer because the frontend installs its packages.
+
 In a second terminal, create the tables and (optionally) load demo data:
 
 ```bash
@@ -41,11 +42,13 @@ docker compose exec api alembic upgrade head
 docker compose exec api python -m app.seed
 ```
 
-- Interactive API docs: http://localhost:8000/docs
-- Health check: http://localhost:8000/health
-- Demo login after seeding: `demo@example.com` / `demo-password-123`
+| What | Where |
+| --- | --- |
+| Web app | http://localhost:5173 |
+| API docs (Swagger) | http://localhost:8000/docs |
+| Health check | http://localhost:8000/health |
 
-In the docs page, click **Authorize** and log in with those details to try the protected endpoints.
+Demo login after seeding: `demo@example.com` / `demo-password-123`
 
 ## Running the tests
 
@@ -54,6 +57,14 @@ docker compose exec api pytest
 ```
 
 The tests cover authentication, CRUD, user isolation (one user can't access another's data), the reports, and CSV import.
+
+## Project structure
+
+```
+backend/      FastAPI app, models, migrations, tests
+frontend/     React app (Vite)
+docker-compose.yml
+```
 
 ## API overview
 
@@ -130,5 +141,6 @@ erDiagram
 - [x] Reports (monthly summary, spending by category)
 - [x] CSV import
 - [x] Seed script with demo data
-- [ ] React frontend (login, transactions table, dashboard charts)
+- [x] React frontend: login, transactions table, add and delete
+- [ ] Dashboard with charts
 - [ ] Deploy a live demo
