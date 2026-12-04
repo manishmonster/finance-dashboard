@@ -1,20 +1,24 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
+import CategoryChart from "../components/CategoryChart.jsx";
 import MonthlyChart from "../components/MonthlyChart.jsx";
 import SummaryCards from "../components/SummaryCards.jsx";
 
 export default function Dashboard() {
   const [monthly, setMonthly] = useState([]);
+  const [categoryReport, setCategoryReport] = useState({ total: "0", rows: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    let cancelled = false; // ignore stale answers, same idea as the transactions page
+    let cancelled = false;
     setLoading(true);
-    api("/reports/monthly-summary")
-      .then((data) => {
+    // Both reports are requested at the same time.
+    Promise.all([api("/reports/monthly-summary"), api("/reports/by-category", { params: { type: "expense" } })])
+      .then(([monthlyData, categoryData]) => {
         if (!cancelled) {
-          setMonthly(data);
+          setMonthly(monthlyData);
+          setCategoryReport(categoryData);
           setError("");
         }
       })
@@ -28,6 +32,8 @@ export default function Dashboard() {
       cancelled = true;
     };
   }, []);
+
+  const empty = (message) => <p className="muted">{loading ? "Loading…" : message}</p>;
 
   return (
     <>
@@ -44,11 +50,12 @@ export default function Dashboard() {
 
         <section className="card">
           <h3>Income vs expenses by month</h3>
-          {monthly.length === 0 ? (
-            <p className="muted">{loading ? "Loading…" : "No data yet. Add some transactions first."}</p>
-          ) : (
-            <MonthlyChart rows={monthly} />
-          )}
+          {monthly.length === 0 ? empty("No data yet. Add some transactions first.") : <MonthlyChart rows={monthly} />}
+        </section>
+
+        <section className="card">
+          <h3>Spending by category</h3>
+          {categoryReport.rows.length === 0 ? empty("No expenses yet.") : <CategoryChart rows={categoryReport.rows} />}
         </section>
       </div>
     </>
