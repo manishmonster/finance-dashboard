@@ -142,6 +142,8 @@ erDiagram
 
 ![API documentation (Swagger)](docs/screenshots/api-docs.png)
 
+![Mobile view of Dashboard](docs/screenshots/mobilepreview.png)
+
 ## Roadmap
 
 - [x] Project setup, models, migrations
