@@ -132,6 +132,8 @@ erDiagram
         string note
     }
 ```
+**Live demo:** https://financedemo.manishtwayana.com.np (login: `demo@example.com` / `demo-password-123`)
+
 ## Screenshots
 
 ![Dashboard with monthly chart and spending by category](docs/screenshots/dashboard.png)
